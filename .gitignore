@@ -1,0 +1,11 @@
+data/
+*.exe
+expense-manager
+.idea
+server
+spec.md
+CLAUDE.md
+.mcp.json
+.claude
+.code-review-graph
+dist/
