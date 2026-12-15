@@ -1,0 +1,179 @@
+{
+  "expenses": [
+    {
+      "id": "33114abd6718c8c3",
+      "amount": 900,
+      "currency": "EUR",
+      "amount_base": 900,
+      "category": "Other",
+      "description": "PS5 PRO",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:02:46.2672918+01:00"
+    },
+    {
+      "id": "33d460babfcff4d0",
+      "amount": 300,
+      "currency": "EUR",
+      "amount_base": 300,
+      "category": "Voyage",
+      "description": "Paris",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:05:43.6328826+01:00"
+    },
+    {
+      "id": "60cb179da9cd0288",
+      "amount": 70,
+      "currency": "EUR",
+      "amount_base": 70,
+      "category": "Transport",
+      "description": "Essence",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:05:54.8660603+01:00"
+    },
+    {
+      "id": "dd8e695af74a8e29",
+      "amount": 60,
+      "currency": "EUR",
+      "amount_base": 60,
+      "category": "Transport",
+      "description": "Essence",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:06:26.2250851+01:00"
+    },
+    {
+      "id": "3be170a2b437db1d",
+      "amount": 50,
+      "currency": "EUR",
+      "amount_base": 50,
+      "category": "Food",
+      "description": "",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:06:36.7374931+01:00"
+    },
+    {
+      "id": "b8daea3d4e7c0134",
+      "amount": 150,
+      "currency": "EUR",
+      "amount_base": 150,
+      "category": "Housing",
+      "description": "",
+      "date": "2026-12-15",
+      "is_recurring": false,
+      "recurring_parent_id": null,
+      "created_at": "2026-12-15T13:06:54.3216347+01:00"
+    },
+    {
+      "id": "1b085b5df4b40b8e",
+      "amount": 80,
+      "currency": "EUR",
+      "amount_base": 80,
+      "category": "Food",
+      "description": "Food",
+      "date": "2026-12-01",
+      "is_recurring": true,
+      "recurring_parent_id": "57794d1e9ee68d30",
+      "created_at": "2026-12-15T13:55:12.7265893+01:00"
+    },
+    {
+      "id": "58a1917834a3a89c",
+      "amount": 80,
+      "currency": "EUR",
+      "amount_base": 80,
+      "category": "Food",
+      "description": "Food",
+      "date": "2026-12-08",
+      "is_recurring": true,
+      "recurring_parent_id": "57794d1e9ee68d30",
+      "created_at": "2026-12-15T14:55:12.7931481+01:00"
+    },
+    {
+      "id": "0359338a9a213372",
+      "amount": 80,
+      "currency": "EUR",
+      "amount_base": 80,
+      "category": "Food",
+      "description": "Food",
+      "date": "2026-12-15",
+      "is_recurring": true,
+      "recurring_parent_id": "57794d1e9ee68d30",
+      "created_at": "2026-12-15T15:55:12.8520862+01:00"
+    }
+  ],
+  "budgets": [
+    {
+      "id": "08d5cc47485a42e7",
+      "category": "Food",
+      "monthly_limit": 400,
+      "currency": "EUR",
+      "created_at": "2026-12-15T13:03:18.3735733+01:00"
+    },
+    {
+      "id": "904e3bc46f314f2c",
+      "category": "Housing",
+      "monthly_limit": 1000,
+      "currency": "EUR",
+      "created_at": "2026-12-15T13:03:25.4541339+01:00"
+    },
+    {
+      "id": "d985f17d54be36c8",
+      "category": "Health",
+      "monthly_limit": 200,
+      "currency": "EUR",
+      "created_at": "2026-12-15T13:03:33.5480403+01:00"
+    },
+    {
+      "id": "9a0e527117baf33b",
+      "category": "Transport",
+      "monthly_limit": 70,
+      "currency": "EUR",
+      "created_at": "2026-12-15T13:03:41.1157596+01:00"
+    },
+    {
+      "id": "f244bdea6d4c1917",
+      "category": "Entertainment",
+      "monthly_limit": 80,
+      "currency": "EUR",
+      "created_at": "2026-12-15T13:03:49.5412996+01:00"
+    }
+  ],
+  "recurring_expenses": [
+    {
+      "id": "57794d1e9ee68d30",
+      "amount": 80,
+      "currency": "EUR",
+      "category": "Food",
+      "description": "Food",
+      "frequency": "weekly",
+      "next_date": "2026-12-22",
+      "day_of_month": 5,
+      "active": true,
+      "created_at": "2026-12-15T13:04:26.3404146+01:00"
+    }
+  ],
+  "categories": [
+    "Food",
+    "Transport",
+    "Housing",
+    "Entertainment",
+    "Health",
+    "Other",
+    "Voyage",
+    "Shopping",
+    "Abonnements"
+  ],
+  "category_icons": {
+    "Abonnements": "icon-music",
+    "Shopping": "icon-pets",
+    "Voyage": "icon-travel"
+  }
+}

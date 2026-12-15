@@ -1,0 +1,10 @@
+{
+  "Lea": {
+    "username": "Lea",
+    "password_hash": "$2a$10$IvtXiZc2sa4E06Dg1j1NvOJaYGceMIbVvdDVDu20ypnKc3HSEVQ5G",
+    "default_currency": "EUR",
+    "exchange_rates": {},
+    "number_format": "european",
+    "created_at": "2026-12-15T13:02:12.8664731+01:00"
+  }
+}
