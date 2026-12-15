@@ -1,0 +1,234 @@
+{{template "base" .}}
+
+{{define "title"}}Reports — Expense Manager{{end}}
+
+{{define "content"}}
+<div class="page-header">
+  <h1>Reports</h1>
+</div>
+
+<form class="filters" method="GET" action="/reports">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" name="from" value="{{.FilterFrom}}">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" name="to" value="{{.FilterTo}}">
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+  <a href="/reports" class="btn btn-ghost btn-sm">Clear</a>
+</form>
+
+{{if .HasData}}
+<div class="dashboard-grid">
+  <div class="card stat-card">
+    <div class="stat-label">Total Spent</div>
+    <div class="stat-value">{{formatAmount .TotalSpent .NumberFormat}} {{.DefaultCurrency}}</div>
+    <div class="stat-sub">{{len .CategoryBreakdowns}} categor{{if eq (len .CategoryBreakdowns) 1}}y{{else}}ies{{end}}</div>
+  </div>
+</div>
+
+{{if .CategoryBreakdowns}}
+<section class="section">
+  <h2>Category Breakdown</h2>
+  <div class="chart-container">
+    <canvas id="categoryChart"></canvas>
+  </div>
+  <div class="chart-legend" id="chartLegend"></div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Share</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .CategoryBreakdowns}}
+      <tr>
+        <td><span class="badge"><svg class="category-icon"><use href="#{{categoryIconID .Category $.CategoryIcons}}"></use></svg>{{.Category}}</span></td>
+        <td>{{formatAmount .Total $.NumberFormat}} {{$.DefaultCurrency}}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <div class="progress-bar" style="width:100px;">
+              <div class="progress-fill progress-ok" style="width:{{if gt .Percent 100.0}}100{{else}}{{printf "%.0f" .Percent}}{{end}}%"></div>
+            </div>
+            <span>{{printf "%.1f" .Percent}}%</span>
+          </div>
+        </td>
+        <td>{{.Count}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+<script>
+  var numberFormat = {{.NumberFormat | printf "%q"}};
+
+  function formatNumber(value) {
+    var s = value.toFixed(2);
+    var parts = s.split('.');
+    var integerPart = parts[0];
+    var decimalPart = parts[1];
+    var neg = '';
+    if (integerPart[0] === '-') {
+      neg = '-';
+      integerPart = integerPart.slice(1);
+    }
+    var formatted;
+    switch(numberFormat) {
+      case 'indian':
+        formatted = formatIndian(integerPart);
+        break;
+      case 'european':
+        formatted = formatEuropean(integerPart);
+        break;
+      default:
+        formatted = formatUS(integerPart);
+    }
+    if (numberFormat === 'european') {
+      return neg + formatted + ',' + decimalPart;
+    }
+    return neg + formatted + '.' + decimalPart;
+  }
+
+  function formatUS(integer) {
+    return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function formatIndian(integer) {
+    if (integer.length <= 3) return integer;
+    var result = integer.slice(-3);
+    var rest = integer.slice(0, -3);
+    while (rest.length > 2) {
+      result = rest.slice(-2) + ',' + result;
+      rest = rest.slice(0, -2);
+    }
+    if (rest.length > 0) result = rest + ',' + result;
+    return result;
+  }
+
+  function formatEuropean(integer) {
+    return integer.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+(function() {
+  var categories = {{.CategoryBreakdownsJSON}};
+  var iconIDs = {{.CategoryIconIDsJSON}};
+  var labels = categories.map(function(c) { return c.Category; });
+  var data = categories.map(function(c) { return c.Total; });
+  var colors = [
+    '#4f46e5', '#06b6d4', '#16a34a', '#f59e0b',
+    '#dc2626', '#8b5cf6', '#ec4899', '#14b8a6',
+    '#f97316', '#6366f1', '#84cc16', '#e11d48'
+  ];
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors.slice(0, data.length),
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: '50%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var total = ctx.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+              var pct = ((ctx.parsed / total) * 100).toFixed(1);
+              return ctx.label + ': ' + formatNumber(ctx.parsed) + ' ({{.DefaultCurrency}}, ' + pct + '%)';
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Custom legend with icons
+  var legendHtml = '';
+  for (var i = 0; i < categories.length; i++) {
+    legendHtml += '<div class="chart-legend-item">' +
+      '<span class="chart-legend-color" style="background:' + colors[i % colors.length] + '"></span>' +
+      '<svg class="category-icon"><use href="#' + iconIDs[i] + '"></use></svg>' +
+      '<span>' + categories[i].Category + '</span>' +
+      '</div>';
+  }
+  document.getElementById('chartLegend').innerHTML = legendHtml;
+})();
+</script>
+{{end}}
+
+{{if .MonthlyTotals}}
+<section class="section">
+  <h2>Monthly Trend</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Total</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .MonthlyTotals}}
+      <tr>
+        <td>{{.Month}}</td>
+        <td>{{formatAmount .Total $.NumberFormat}} {{$.DefaultCurrency}}</td>
+        <td>{{.Count}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+
+{{if .MonthlyCategoryChartJSON}}
+<section class="section">
+  <h2>Monthly Breakdown</h2>
+  <div class="chart-container-wide">
+    <canvas id="monthlyStackedChart"></canvas>
+  </div>
+</section>
+<script>
+(function() {
+  var chartData = {{.MonthlyCategoryChartJSON}};
+  new Chart(document.getElementById('monthlyStackedChart'), {
+    type: 'bar',
+    data: chartData,
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true }
+      },
+      plugins: {
+        legend: { display: true, position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return ctx.dataset.label + ': ' + formatNumber(ctx.raw) + ' ({{.DefaultCurrency}})';
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+{{end}}
+
+{{else}}
+<p class="empty-state">No expenses yet. <a href="/expenses/new">Add one?</a></p>
+{{end}}
+{{end}}
