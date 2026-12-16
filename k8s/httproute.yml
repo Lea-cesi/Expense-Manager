@@ -5,13 +5,35 @@ metadata:
   namespace: lea
 spec:
   parentRefs:
-    - name: external-http-gateway 
+    - name: NOM_GATEWAY
       namespace: infra
+
   rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /lea/expense-manager
+        - path:
+            type: Exact
+            value: /lea/expense-manager/
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /lea/expense-manager/login
+            statusCode: 302
+
     - matches:
         - path:
             type: PathPrefix
             value: /lea/expense-manager
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
       backendRefs:
         - name: expense-manager
           port: 8080
