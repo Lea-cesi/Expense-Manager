@@ -2,7 +2,7 @@
 <div class="modal-overlay" hx-on="click: if(event.target===this) this.remove()">
   <div class="modal">
     <h2>Edit Expense</h2>
-    <form hx-put="/expenses/{{.Expense.ID}}" hx-target="#edit-modal" hx-swap="innerHTML">
+    <form hx-put="/lea/expense-manager/expenses/{{.Expense.ID}}" hx-target="#edit-modal" hx-swap="innerHTML">
       <div class="form-row">
         <div class="form-group">
           <label>Amount</label>
