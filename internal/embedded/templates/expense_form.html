@@ -8,7 +8,7 @@
 </div>
 
 <div class="card">
-  <form method="POST" action="{{if .IsEdit}}/expenses/{{.Expense.ID}}{{else}}/expenses{{end}}">
+  <form method="POST" action="{{if .IsEdit}}/lea/expense-manager/expenses/{{.Expense.ID}}{{else}}/lea/expense-manager/expenses{{end}}">
     {{if .IsEdit}}
     <input type="hidden" name="_method" value="PUT">
     {{end}}
