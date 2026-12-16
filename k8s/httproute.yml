@@ -5,7 +5,7 @@ metadata:
   namespace: lea
 spec:
   parentRefs:
-    - name: NOM_GATEWAY
+    - name: external-http-gateway
       namespace: infra
 
   rules:
