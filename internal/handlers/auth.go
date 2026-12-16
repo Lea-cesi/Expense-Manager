@@ -43,7 +43,7 @@ func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) {
 
 	token := h.auth.Store.Create(username)
 	auth.SetSessionCookie(w, token)
-	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/dashboard", http.StatusSeeOther)
 }
 
 func (h *Handlers) signupError(w http.ResponseWriter, errMsg string) {
