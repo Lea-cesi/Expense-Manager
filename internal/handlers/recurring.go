@@ -136,7 +136,7 @@ func (h *Handlers) RecurringCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/recurring", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/recurring", http.StatusSeeOther)
 }
 
 func (h *Handlers) RecurringUpdate(w http.ResponseWriter, r *http.Request) {
@@ -171,7 +171,7 @@ func (h *Handlers) RecurringUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("HX-Redirect", "/recurring")
+	w.Header().Set("HX-Redirect", "/lea/expense-manager/recurring")
 	w.WriteHeader(http.StatusOK)
 }
 
