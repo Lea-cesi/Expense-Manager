@@ -202,7 +202,7 @@ func (h *Handlers) ExpenseCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/expenses", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/expenses", http.StatusSeeOther)
 }
 
 func (h *Handlers) ExpenseEdit(w http.ResponseWriter, r *http.Request) {
@@ -339,7 +339,7 @@ func (h *Handlers) ExpenseUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("HX-Redirect", "/expenses")
+	w.Header().Set("HX-Redirect", "/lea/expense-manager/expenses")
 	w.WriteHeader(http.StatusOK)
 }
 
