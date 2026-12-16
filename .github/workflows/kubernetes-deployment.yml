@@ -60,21 +60,18 @@ jobs:
 
       - name: Deploiement Kubernetes
         run: |
-          kubectl set image \
-            -f k8s/deployment.yml \
-            expense-manager="$IMAGE:$GITHUB_SHA" \
-            --local -o yaml | kubectl apply -f -
+          kubectl set image -f k8s/deployment.yml expense-manager="$IMAGE:$GITHUB_SHA" --local -o yaml | kubectl apply -f -
+          kubectl apply -f k8s/service.yml
+          kubectl apply -f k8s/httproute.yml
 
       - name: Verification du deploiement
         run: |
-          kubectl rollout status deployment/$DEPLOYMENT \
-            -n "$NAMESPACE" --timeout=300s
+          kubectl rollout status deployment/expense-manager -n lea --timeout=300s
+          kubectl get pods -n lea -o wide
+          kubectl get svc -n lea
+          kubectl get httproute -n lea
 
       - name: Affichage des pods
         run: |
           kubectl get pods -n "$NAMESPACE" -o wide
-  
-        run: |
-          kubectl set image -f k8s/deployment.yml expense-manager="$IMAGE:$GITHUB_SHA" --local -o yaml | kubectl apply -f -
-          kubectl apply -f k8s/service.yml
-          kubectl rollout status deployment/expense-manager -n lea --timeout=300s
+
