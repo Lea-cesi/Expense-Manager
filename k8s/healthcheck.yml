@@ -5,16 +5,16 @@ metadata:
   namespace: lea
 spec:
   default:
-    checkIntervalSec: 10
-    timeoutSec: 5
+    checkIntervalSec: 5
+    timeoutSec: 2
     healthyThreshold: 2
-    unhealthyThreshold: 3
+    unhealthyThreshold: 2
     config:
       type: HTTP
       httpHealthCheck:
         portSpecification: USE_FIXED_PORT
         port: 8080
-        requestPath: /login
+        requestPath: /health
   targetRef:
     group: ""
     kind: Service
