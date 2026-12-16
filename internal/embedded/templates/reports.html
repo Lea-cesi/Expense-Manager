@@ -7,7 +7,7 @@
   <h1>Reports</h1>
 </div>
 
-<form class="filters" method="GET" action="/reports">
+<form class="filters" method="GET" action="/lea/expense-manager/reports">
   <div class="filter-group">
     <label>From</label>
     <input type="date" name="from" value="{{.FilterFrom}}">
@@ -17,7 +17,7 @@
     <input type="date" name="to" value="{{.FilterTo}}">
   </div>
   <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
-  <a href="/reports" class="btn btn-ghost btn-sm">Clear</a>
+  <a href="/lea/expense-manager/reports" class="btn btn-ghost btn-sm">Clear</a>
 </form>
 
 {{if .HasData}}
@@ -229,6 +229,6 @@
 {{end}}
 
 {{else}}
-<p class="empty-state">No expenses yet. <a href="/expenses/new">Add one?</a></p>
+<p class="empty-state">No expenses yet. <a href="/lea/expense-manager/expenses/new">Add one?</a></p>
 {{end}}
 {{end}}
