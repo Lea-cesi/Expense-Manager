@@ -73,3 +73,8 @@ jobs:
       - name: Affichage des pods
         run: |
           kubectl get pods -n "$NAMESPACE" -o wide
+  
+        run: |
+          kubectl set image -f k8s/deployment.yml expense-manager="$IMAGE:$GITHUB_SHA" --local -o yaml | kubectl apply -f -
+          kubectl apply -f k8s/service.yml
+          kubectl rollout status deployment/expense-manager -n lea --timeout=300s
