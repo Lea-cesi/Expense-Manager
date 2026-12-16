@@ -1,0 +1,95 @@
+name: Build & Deploy Kubernetes with Helm
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-expense-manager
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: cs-poc-hpzdycpiqjyvinhrczvlwcn
+  REGION: europe-west9
+  CLUSTER: quelpoke-cluster
+  NAMESPACE: lea
+  RELEASE: expense-manager
+  CHART: ./helm/expense-manager
+  IMAGE: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-henry/expense-manager
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Recuperation du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Helm
+        uses: azure/setup-helm@v4
+
+      - name: Validation du Helm Chart
+        run: |
+          helm lint "$CHART"
+
+      - name: Build de l'image Docker
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Authentification GCP
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Installation de Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Authentification Docker
+        run: |
+          gcloud auth configure-docker \
+            europe-west1-docker.pkg.dev --quiet
+
+      - name: Push de l'image Docker
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Connexion au cluster Kubernetes
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ env.REGION }}
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Simulation du deploiement Helm
+        run: |
+          helm upgrade --install "$RELEASE" "$CHART" \
+            --namespace "$NAMESPACE" \
+            --set-string image.repository="$IMAGE" \
+            --set-string image.tag="$GITHUB_SHA" \
+            --dry-run=server
+
+      - name: Deploiement avec Helm
+        run: |
+          helm upgrade --install "$RELEASE" "$CHART" \
+            --namespace "$NAMESPACE" \
+            --set-string image.repository="$IMAGE" \
+            --set-string image.tag="$GITHUB_SHA" \
+            --wait \
+            --timeout 5m
+
+      - name: Verification du deploiement
+        run: |
+          helm list -n "$NAMESPACE"
+          helm history "$RELEASE" -n "$NAMESPACE"
+          kubectl rollout status deployment/expense-manager \
+            -n "$NAMESPACE" --timeout=300s
+          kubectl get pods -n "$NAMESPACE" -o wide
+          kubectl get svc -n "$NAMESPACE"
+          kubectl get httproute -n "$NAMESPACE"
+          kubectl get healthcheckpolicy -n "$NAMESPACE"
