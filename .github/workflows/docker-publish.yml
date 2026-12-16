@@ -31,5 +31,5 @@ jobs:
               gcloud auth configure-docker ${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev --quiet
               docker pull $IMAGE:latest
               docker rm -f expense-manager || true
-              docker run -d --name expense-manager -p 8080:8080 -v expense-data:/app/data --restart unless-stopped $IMAGE:latest
+              docker run -d --name expense-manager -p 3000:8080 -v expense-data:/app/data --restart unless-stopped $IMAGE:latest
             "
