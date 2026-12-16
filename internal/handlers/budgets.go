@@ -96,7 +96,7 @@ func (h *Handlers) BudgetCreate(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 
-			http.Redirect(w, r, "/budgets", http.StatusSeeOther)
+			http.Redirect(w, r, "/lea/expense-manager/budgets", http.StatusSeeOther)
 
 			return
 		}
@@ -117,7 +117,7 @@ func (h *Handlers) BudgetCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/budgets", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/budgets", http.StatusSeeOther)
 }
 
 func (h *Handlers) BudgetDelete(w http.ResponseWriter, r *http.Request) {
