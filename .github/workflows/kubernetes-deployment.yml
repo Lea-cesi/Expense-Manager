@@ -58,11 +58,13 @@ jobs:
           location: ${{ env.REGION }}
           project_id: ${{ env.PROJECT_ID }}
 
-      - name: Deploiement Kubernetes
+      - name: Deploy Kubernetes
         run: |
           kubectl set image -f k8s/deployment.yml expense-manager="$IMAGE:$GITHUB_SHA" --local -o yaml | kubectl apply -f -
           kubectl apply -f k8s/service.yml
           kubectl apply -f k8s/httproute.yml
+          kubectl apply -f k8s/healthcheck.yml
+          kubectl rollout status deployment/expense-manager -n lea --timeout=300s
 
       - name: Verification du deploiement
         run: |
