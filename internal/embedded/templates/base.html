@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{block "title" .}}Expense Manager{{end}}</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/lea/expense-manager/static/css/style.css">
   <script>if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')</script>
   <script src="https://unpkg.com/htmx.org@1.9.10"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -33,12 +33,12 @@
   <nav>
     <div class="nav-brand">Expense Manager</div>
     <div class="nav-links">
-      <a href="/dashboard">Dashboard</a>
-      <a href="/expenses">Expenses</a>
-      <a href="/budgets">Budgets</a>
-      <a href="/recurring">Recurring</a>
-      <a href="/reports">Reports</a>
-      <a href="/settings">Settings</a>
+      <a href="/lea/expense-manager/dashboard">Dashboard</a>
+      <a href="/lea/expense-manager/expenses">Expenses</a>
+      <a href="/lea/expense-manager/budgets">Budgets</a>
+      <a href="/lea/expense-manager/recurring">Recurring</a>
+      <a href="/lea/expense-manager/reports">Reports</a>
+      <a href="/lea/expense-manager/settings">Settings</a>
     </div>
     <div class="nav-user">
       <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
