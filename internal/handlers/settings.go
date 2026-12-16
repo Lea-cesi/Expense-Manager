@@ -117,7 +117,7 @@ func (h *Handlers) SettingsUpdate(w http.ResponseWriter, r *http.Request) {
 	case "password":
 		h.updatePassword(w, r, username)
 	default:
-		http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings", http.StatusSeeOther)
 	}
 }
 
@@ -134,7 +134,7 @@ func (h *Handlers) SettingsDeleteCategory(w http.ResponseWriter, r *http.Request
 func (h *Handlers) updateCurrency(w http.ResponseWriter, r *http.Request, username string) {
 	currency := r.FormValue("default_currency")
 	if !validCurrency(currency) {
-		http.Redirect(w, r, "/settings?error=invalid_currency", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=invalid_currency", http.StatusSeeOther)
 		return
 	}
 
@@ -153,13 +153,13 @@ func (h *Handlers) updateCurrency(w http.ResponseWriter, r *http.Request, userna
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=currency", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=currency", http.StatusSeeOther)
 }
 
 func (h *Handlers) updateNumberFormat(w http.ResponseWriter, r *http.Request, username string) {
 	format := r.FormValue("number_format")
 	if !validNumberFormat(format) {
-		http.Redirect(w, r, "/settings?error=invalid_number_format", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=invalid_number_format", http.StatusSeeOther)
 		return
 	}
 
@@ -178,19 +178,19 @@ func (h *Handlers) updateNumberFormat(w http.ResponseWriter, r *http.Request, us
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=number_format", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=number_format", http.StatusSeeOther)
 }
 
 func (h *Handlers) addExchangeRate(w http.ResponseWriter, r *http.Request, username string) {
 	currency := r.FormValue("currency")
 	if !validCurrency(currency) {
-		http.Redirect(w, r, "/settings?error=invalid_currency", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=invalid_currency", http.StatusSeeOther)
 		return
 	}
 
 	rate, err := strconv.ParseFloat(r.FormValue("rate"), 64)
 	if err != nil || rate <= 0 {
-		http.Redirect(w, r, "/settings?error=invalid_rate", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=invalid_rate", http.StatusSeeOther)
 		return
 	}
 
@@ -213,7 +213,7 @@ func (h *Handlers) addExchangeRate(w http.ResponseWriter, r *http.Request, usern
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=rate", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=rate", http.StatusSeeOther)
 }
 
 func (h *Handlers) deleteExchangeRate(w http.ResponseWriter, r *http.Request, username string) {
@@ -235,13 +235,13 @@ func (h *Handlers) deleteExchangeRate(w http.ResponseWriter, r *http.Request, us
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=rate_deleted", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=rate_deleted", http.StatusSeeOther)
 }
 
 func (h *Handlers) addCategory(w http.ResponseWriter, r *http.Request, username string) {
 	category := strings.TrimSpace(r.FormValue("category"))
 	if category == "" {
-		http.Redirect(w, r, "/settings?error=empty_category", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=empty_category", http.StatusSeeOther)
 		return
 	}
 
@@ -253,7 +253,7 @@ func (h *Handlers) addCategory(w http.ResponseWriter, r *http.Request, username 
 
 	for _, c := range ud.Categories {
 		if strings.EqualFold(c, category) {
-			http.Redirect(w, r, "/settings?error=duplicate_category", http.StatusSeeOther)
+			http.Redirect(w, r, "/lea/expense-manager/settings?error=duplicate_category", http.StatusSeeOther)
 			return
 		}
 	}
@@ -274,7 +274,7 @@ func (h *Handlers) addCategory(w http.ResponseWriter, r *http.Request, username 
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=category", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=category", http.StatusSeeOther)
 }
 
 func (h *Handlers) deleteCategory(w http.ResponseWriter, r *http.Request, username string) {
@@ -290,7 +290,7 @@ func (h *Handlers) deleteCategory(w http.ResponseWriter, r *http.Request, userna
 	// Check if category is in use
 	for _, e := range ud.Expenses {
 		if e.Category == category {
-			http.Redirect(w, r, "/settings?error=category_in_use", http.StatusSeeOther)
+			http.Redirect(w, r, "/lea/expense-manager/settings?error=category_in_use", http.StatusSeeOther)
 			return
 		}
 	}
@@ -309,7 +309,7 @@ func (h *Handlers) deleteCategory(w http.ResponseWriter, r *http.Request, userna
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=category_deleted", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=category_deleted", http.StatusSeeOther)
 }
 
 func (h *Handlers) updatePassword(w http.ResponseWriter, r *http.Request, username string) {
@@ -326,17 +326,17 @@ func (h *Handlers) updatePassword(w http.ResponseWriter, r *http.Request, userna
 	user := users[username]
 
 	if !auth.CheckPassword(currentPassword, user.PasswordHash) {
-		http.Redirect(w, r, "/settings?error=wrong_password", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=wrong_password", http.StatusSeeOther)
 		return
 	}
 
 	if len(newPassword) < 6 {
-		http.Redirect(w, r, "/settings?error=short_password", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=short_password", http.StatusSeeOther)
 		return
 	}
 
 	if newPassword != confirmPassword {
-		http.Redirect(w, r, "/settings?error=password_mismatch", http.StatusSeeOther)
+		http.Redirect(w, r, "/lea/expense-manager/settings?error=password_mismatch", http.StatusSeeOther)
 		return
 	}
 
@@ -354,5 +354,5 @@ func (h *Handlers) updatePassword(w http.ResponseWriter, r *http.Request, userna
 		return
 	}
 
-	http.Redirect(w, r, "/settings?success=password", http.StatusSeeOther)
+	http.Redirect(w, r, "/lea/expense-manager/settings?success=password", http.StatusSeeOther)
 }
