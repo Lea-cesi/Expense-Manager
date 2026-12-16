@@ -25,13 +25,13 @@ func AuthMiddleware(a *auth.Auth) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			token := auth.GetSessionToken(r)
 			if token == "" {
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				http.Redirect(w, r, "/lea/expense-manager/login", http.StatusSeeOther)
 				return
 			}
 
 			session, ok := a.Store.Get(token)
 			if !ok {
-				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				http.Redirect(w, r, "/lea/expense-manager/login", http.StatusSeeOther)
 				return
 			}
 
