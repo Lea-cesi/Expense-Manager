@@ -57,7 +57,7 @@
         <td>{{.Currency}}</td>
         <td class="actions">
           <button class="btn btn-sm btn-danger"
-            hx-delete="/budgets/{{.ID}}"
+            hx-delete="/lea/expense-manager/budgets/{{.ID}}"
             hx-confirm="Delete budget for {{.Category}}?"
             hx-target="closest tr"
             hx-swap="outerHTML swap:0.5s">Delete</button>
@@ -74,7 +74,7 @@
 <section class="section">
   <h2>Add Budget</h2>
   <div class="card">
-    <form action="/budgets" method="POST">
+    <form action="/lea/expense-manager/budgets" method="POST">
       <div class="form-row">
         <div class="form-group">
           <label for="category">Category</label>
