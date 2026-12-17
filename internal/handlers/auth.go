@@ -15,6 +15,7 @@ type authData struct {
 }
 
 func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if r.Method == http.MethodGet {
 		if err := h.templates["login"].ExecuteTemplate(w, "login.html", authData{}); err != nil {
 			log.Println(err)
