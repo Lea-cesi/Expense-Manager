@@ -61,6 +61,29 @@ jobs:
       - name: Push de l'image Docker
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
+      
+      - name: Authentification Helm Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | helm registry login registry-1.docker.io \
+            -u "${{ vars.DOCKERHUB_USERNAME }}" \
+            --password-stdin
+
+      - name: Mise a jour des valeurs Helm
+        run: |
+          sed -i "s|^  repository:.*|  repository: $IMAGE|" "$CHART/values.yaml"
+          sed -i "s|^  tag:.*|  tag: \"$GITHUB_SHA\"|" "$CHART/values.yaml"
+
+      - name: Creation du package Helm
+        run: |
+          helm package "$CHART" \
+            --version "$CHART_VERSION"
+
+      - name: Push du package Helm sur Docker Hub
+        run: |
+          helm push "$RELEASE-$CHART_VERSION.tgz" "$HELM_REGISTRY"
+
 
       - name: Connexion au cluster Kubernetes
         uses: google-github-actions/get-gke-credentials@v3
@@ -95,25 +118,3 @@ jobs:
           kubectl get svc -n "$NAMESPACE"
           kubectl get httproute -n "$NAMESPACE"
           kubectl get healthcheckpolicy -n "$NAMESPACE"
-
-      - name: Authentification Helm Docker Hub
-        env:
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          echo "$DOCKERHUB_TOKEN" | helm registry login registry-1.docker.io \
-            -u "${{ vars.DOCKERHUB_USERNAME }}" \
-            --password-stdin
-
-      - name: Mise a jour des valeurs Helm
-        run: |
-          sed -i "s|^  repository:.*|  repository: $IMAGE|" "$CHART/values.yaml"
-          sed -i "s|^  tag:.*|  tag: \"$GITHUB_SHA\"|" "$CHART/values.yaml"
-
-      - name: Creation du package Helm
-        run: |
-          helm package "$CHART" \
-            --version "$CHART_VERSION"
-
-      - name: Push du package Helm sur Docker Hub
-        run: |
-          helm push "$RELEASE-$CHART_VERSION.tgz" "$HELM_REGISTRY"
