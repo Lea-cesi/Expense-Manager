@@ -24,7 +24,7 @@ env:
   CHART_NAME: expense-manager
   CHART_VERSION: 0.1.${{ github.run_id }}
 
-  IMAGE: ${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO_ID }}/expense-manager
+  IMAGE: docker.io/lea14/expense-manager-image
 
   DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
   DOCKERHUB_IMAGE_REPO: expense-manager-image
