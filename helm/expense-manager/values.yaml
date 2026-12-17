@@ -1,7 +1,7 @@
 replicaCount: 4
 
 image:
-  repository: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-henry/expense-manager
+  repository: oci://registry-1.docker.io/lea14/expense-manager
   tag: "e3a0adaf9504b24c905be3f95dd152580d01cc9e"
   pullPolicy: Always
 
