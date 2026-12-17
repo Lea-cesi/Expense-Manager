@@ -21,7 +21,7 @@ env:
   RELEASE: expense-manager
   CHART: ./helm/expense-manager
 
-  IMAGE: IMAGE: ${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO_ID }}/expense-manager
+  IMAGE: ${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO_ID }}/expense-manager
 
   CHART_VERSION: 0.1.${{ github.run_number }}
   HELM_REGISTRY: oci://registry-1.docker.io/${{ vars.DOCKERHUB_USERNAME }}
