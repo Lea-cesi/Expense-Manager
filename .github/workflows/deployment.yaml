@@ -130,6 +130,8 @@ jobs:
           helm upgrade --install "$RELEASE" "$HELM_REPO" \
             --version "$CHART_VERSION" \
             --namespace "$NAMESPACE" \
+            --set-string image.repository="$IMAGE" \
+            --set-string image.tag="$GITHUB_SHA" \
             --server-side=true \
             --force-conflicts \
             --dry-run=server \
@@ -140,6 +142,8 @@ jobs:
           helm upgrade --install "$RELEASE" "$HELM_REPO" \
             --version "$CHART_VERSION" \
             --namespace "$NAMESPACE" \
+            --set-string image.repository="$IMAGE" \
+            --set-string image.tag="$GITHUB_SHA" \
             --server-side=true \
             --force-conflicts \
             --wait \
