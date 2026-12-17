@@ -80,6 +80,7 @@ jobs:
             --namespace "$NAMESPACE" \
             --set-string image.repository="$IMAGE" \
             --set-string image.tag="$GITHUB_SHA" \
+            --force-conflicts \
             --wait \
             --timeout 5m
 
