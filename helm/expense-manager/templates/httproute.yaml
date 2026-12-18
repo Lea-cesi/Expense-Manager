@@ -8,7 +8,7 @@ spec:
     - name: external-http-gateway
       namespace: infra
 hostnames:
-    - {{.Values.gateway.hostname | quote }}
+    - {{ .Values.gateway.hostname | quote }}
   rules:
     - matches:
         - path:
