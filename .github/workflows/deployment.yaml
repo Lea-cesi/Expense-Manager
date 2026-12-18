@@ -4,7 +4,11 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
+
+  schedule:
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: read
@@ -28,7 +32,13 @@ env:
   HELM_REPO: oci://registry-1.docker.io/${{ vars.DOCKERHUB_USERNAME }}/expense-manager
 
 jobs:
+
+  # ==================================================
+  # JOB 1 : BUILD ET DEPLOIEMENT
+  # ==================================================
+
   build-and-deploy:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
     steps:
@@ -39,7 +49,7 @@ jobs:
 
       - name: Recuperation du code
         uses: actions/checkout@v4
-        
+
       - name: Recuperation de la version
         run: |
           echo "CHART_VERSION=$(cat VERSION | tr -d '\r\n')" >> "$GITHUB_ENV"
@@ -180,3 +190,120 @@ jobs:
             -o jsonpath='{.spec.template.spec.containers[?(@.name=="expense-manager")].image}')
 
           test "$DEPLOYED_IMAGE" = "$IMAGE:$GITHUB_SHA"
+
+
+  # ==================================================
+  # JOB 2 : SURVEILLANCE ET CORRECTION AUTOMATIQUE
+  # ==================================================
+
+  self-healing:
+    name: Surveillance et correction Kubernetes
+    if: github.event_name == 'schedule' && vars.SELF_HEAL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Recuperation du code
+        uses: actions/checkout@v4
+
+      - name: Authentification GCP
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Installation de Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Installation de Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+
+      - name: Connexion au cluster GKE
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ env.REGION }}
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Verification de l'etat Helm
+        id: helm-status
+        run: |
+          STATUS=$(helm status "$RELEASE" \
+            -n "$NAMESPACE" -o json | jq -r '.info.status')
+
+          echo "Etat Helm : $STATUS"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+
+      - name: Verification et correction de la configuration
+        if: steps.helm-status.outputs.status == 'deployed'
+        run: |
+          EXPECTED=$(helm get values "$RELEASE" \
+            -n "$NAMESPACE" --all -o json | jq -ce '
+              select(
+                (.replicaCount | type) == "number"
+                and (.image.repository | type) == "string"
+                and ((.image.tag // "") | tostring | length) > 0
+              ) |
+              {
+                replicas: .replicaCount,
+                image: (.image.repository + ":" + (.image.tag | tostring))
+              }
+            ')
+
+          CURRENT=$(kubectl get deployment "$RELEASE" \
+            -n "$NAMESPACE" -o json | jq -c '{
+              replicas: .spec.replicas,
+              image: (
+                .spec.template.spec.containers[]
+                | select(.name == "expense-manager")
+                | .image
+              )
+            }')
+
+          echo "Configuration attendue : $EXPECTED"
+          echo "Configuration actuelle : $CURRENT"
+
+          if [ "$EXPECTED" = "$CURRENT" ]; then
+
+            echo "Configuration conforme."
+            echo "Aucun redemarrage necessaire."
+
+          else
+
+            echo "Difference detectee."
+            echo "Correction de la configuration."
+
+            PATCH=$(echo "$EXPECTED" | jq -c '{
+              spec: {
+                replicas: .replicas,
+                template: {
+                  spec: {
+                    containers: [
+                      {
+                        name: "expense-manager",
+                        image: .image
+                      }
+                    ]
+                  }
+                }
+              }
+            }')
+
+            kubectl patch deployment "$RELEASE" \
+              -n "$NAMESPACE" \
+              --type=strategic \
+              --patch "$PATCH"
+
+            kubectl rollout status deployment/"$RELEASE" \
+              -n "$NAMESPACE" \
+              --timeout=300s
+
+            echo "Configuration corrigee."
+
+          fi
+
+      - name: Etat des pods
+        run: |
+          kubectl get pods -n "$NAMESPACE" \
+            -l app=expense-manager -o wide
