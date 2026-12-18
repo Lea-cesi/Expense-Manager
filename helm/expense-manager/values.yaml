@@ -1,4 +1,4 @@
-replicaCount: 4
+replicaCount: 2
 
 image:
   repository: docker.io/lea14/expense-manager-image
