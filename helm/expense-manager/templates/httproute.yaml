@@ -9,7 +9,6 @@ spec:
       namespace: infra
   hostnames:
     - {{ .Values.gateway.hostname | quote }}
-      PathPrefix: /
   rules:
     - matches:
         - path:
