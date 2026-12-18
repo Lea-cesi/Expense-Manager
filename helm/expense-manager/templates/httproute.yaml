@@ -7,7 +7,7 @@ spec:
   parentRefs:
     - name: external-http-gateway
       namespace: infra
-hostnames:
+  hostnames:
     - {{ .Values.gateway.hostname | quote }}
   rules:
     - matches:
