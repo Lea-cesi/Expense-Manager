@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: {{ .Release.Name }}-monitor
+  namespace: {{ .Release.Namespace }}
+
+spec:
+  schedule: "* * * * *"
+
+  suspend: true
+  concurrencyPolicy: Forbid
+
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 60
+
+      template:
+        spec:
+          serviceAccountName: {{ .Release.Name }}-monitor
+
+          restartPolicy: Never
+
+          containers:
+            - name: monitor
+
+              image: registry.k8s.io/kubectl:v1.34.0
+
+              args:
+                - patch
+                - deployment
+                - {{ .Release.Name | quote }}
+                - --namespace
+                - {{ .Release.Namespace | quote }}
+                - --type=strategic
+                - --patch
+                - |
+                  spec:
+                    replicas: {{ .Values.replicaCount }}
+                    template:
+                      spec:
+                        containers:
+                          - name: expense-manager
+                            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
