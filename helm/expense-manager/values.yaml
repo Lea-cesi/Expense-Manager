@@ -51,3 +51,6 @@ startupProbe:
     port: 8080
   periodSeconds: 2
   timeoutSeconds: 2
+
+gateway:
+  hostname: "quelpoke.cpoy-paste.pro"
