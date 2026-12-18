@@ -21,7 +21,6 @@ env:
 
   RELEASE: expense-manager
   CHART: ./helm/expense-manager
-  CHART_VERSION: 0.1.${{ github.run_id }}
 
   IMAGE: docker.io/${{ vars.DOCKERHUB_USERNAME }}/expense-manager-image
 
@@ -40,6 +39,10 @@ jobs:
 
       - name: Recuperation du code
         uses: actions/checkout@v4
+        
+      - name: Recuperation de la version
+        run: |
+          echo "CHART_VERSION=$(cat VERSION | tr -d '\r\n')" >> "$GITHUB_ENV"
 
       - name: Authentification Docker Hub
         uses: docker/login-action@v3
